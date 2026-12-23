@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeTrack — 블랙잭 잔여 덱 · EV 자동 진행 콘솔</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">ET</div>
+        <div>
+          <h1 class="brand-title">EdgeTrack Blackjack</h1>
+          <p class="brand-sub">나오는 카드만 순서대로 입력하면 자동 진행 · Hi-Lo 카운팅 · 정밀 DP EV 콘솔</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="notice-pill">본 프로그램은 확률 연구 및 시뮬레이션 연습용입니다.</span>
+        <button id="btn-undo" class="btn btn-secondary" type="button" title="직전 입력 취소 (Z / Backspace)" disabled>
+          <span>↺ 직전 취소</span>
+          <kbd>Z</kbd>
+        </button>
+        <button id="btn-reset" class="btn btn-danger-subtle" type="button" title="현재 슈를 초기화하고 새로 셔플합니다">
+          <span>새 슈 시작</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 테이블 규칙 설정 바 -->
+    <section class="rules-bar" aria-label="테이블 규칙 설정">
+      <div class="rules-bar-title">테이블 규칙</div>
+      <div class="rules-controls">
+        <div class="rule-item">
+          <span class="rule-label">덱 수</span>
+          <div class="segmented" role="group" aria-label="덱 수 선택">
+            <button class="seg-btn" data-rule="num_decks" data-value="6" type="button">6덱</button>
+            <button class="seg-btn" data-rule="num_decks" data-value="8" type="button">8덱</button>
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-label">블랙잭 배당</span>
+          <div class="segmented" role="group" aria-label="블랙잭 배당 선택">
+            <button class="seg-btn" data-rule="bj_payout" data-value="3:2" type="button">3:2</button>
+            <button class="seg-btn" data-rule="bj_payout" data-value="6:5" type="button">6:5</button>
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-label">소프트 17</span>
+          <div class="segmented" role="group" aria-label="딜러 소프트 17 규칙">
+            <button class="seg-btn" data-rule="dealer_soft_17" data-value="S17" type="button">S17 (스탠드)</button>
+            <button class="seg-btn" data-rule="dealer_soft_17" data-value="H17" type="button">H17 (히트)</button>
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-label">서렌더 (LS)</span>
+          <div class="segmented" role="group" aria-label="서렌더 허용 여부">
+            <button class="seg-btn" data-rule="late_surrender" data-value="true" type="button">허용</button>
+            <button class="seg-btn" data-rule="late_surrender" data-value="false" type="button">비허용</button>
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-label">스플릿 후 더블 (DAS)</span>
+          <div class="segmented" role="group" aria-label="DAS 허용 여부">
+            <button class="seg-btn" data-rule="das" data-value="true" type="button">허용</button>
+            <button class="seg-btn" data-rule="das" data-value="false" type="button">비허용</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 핵심 실시간 지표 스트립 -->
+    <section class="kpi-grid" aria-label="실시간 슈 지표">
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">남은 카드 / 잔여 덱</span>
+          <span id="kpi-penetration" class="kpi-sub-badge">소진 0.0%</span>
+        </div>
+        <div class="kpi-main-row">
+          <span id="kpi-remaining-cards" class="kpi-value mono">312</span>
+          <span id="kpi-total-cards" class="kpi-unit mono">/ 312장</span>
+        </div>
+        <div class="kpi-foot">
+          <span id="kpi-remaining-decks" class="mono">6.00 덱</span>
+          <span id="kpi-hands-played" class="muted">진행 0판</span>
+        </div>
+        <div class="progress-track">
+          <div id="kpi-penetration-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">Hi-Lo 러닝 카운트 (RC)</span>
+          <span class="kpi-sub-badge mono">2-6:+1 · T,A:-1</span>
+        </div>
+        <div class="kpi-main-row">
+          <span id="kpi-rc" class="kpi-value mono">0</span>
+        </div>
+        <div class="kpi-foot">
+          <span id="kpi-dealt-count" class="muted">누적 입력 0장</span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">트루 카운트 (TC)</span>
+          <span class="kpi-sub-badge">RC ÷ 잔여 덱</span>
+        </div>
+        <div class="kpi-main-row">
+          <span id="kpi-tc" class="kpi-value mono">0.00</span>
+        </div>
+        <div class="kpi-foot">
+          <span class="muted">기준 진입선: TC ≥ +2.00</span>
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span class="kpi-label">현재 슈 플레이어 엣지 (EV)</span>
+          <span class="kpi-sub-badge">정밀 DP</span>
+        </div>
+        <div class="kpi-main-row">
+          <span id="kpi-edge" class="kpi-value mono">-0.39%</span>
+        </div>
+        <div class="kpi-foot">
+          <span id="kpi-edge-note" class="muted">하우스 우위 구간</span>
+        </div>
+      </article>
+
+      <article id="bet-signal-card" class="kpi-card kpi-signal-card signal-wait">
+        <div class="kpi-head">
+          <span class="kpi-label">베팅 타이밍 · 추천 배수</span>
+          <span id="bet-mult-badge" class="mult-pill mono">1x (최소)</span>
+        </div>
+        <div id="bet-badge-title" class="signal-title">관망 / 하우스 우위 (-EV)</div>
+        <p id="bet-guidance" class="signal-desc">하우스 엣지 구간입니다. 최소 베팅(1배) 유지 또는 관망을 권장합니다.</p>
+      </article>
+    </section>
+
+    <!-- 메인 2컬럼 대시보드 -->
+    <main class="main-grid">
+      <!-- 좌측: 통합 자동 진행 콘솔 -->
+      <section class="workflow-panel">
+        <!-- 자동 진행 상태 표시줄 (수동 전환 불필요) -->
+        <div class="flow-bar" aria-label="자동 게임 진행 순서">
+          <div class="flow-step active" data-step="0">
+            <span class="flow-num mono">01</span>
+            <span>초기 배분</span>
+            <small>내 2장 · 딜러 1장</small>
+          </div>
+          <div class="flow-step" data-step="1">
+            <span class="flow-num mono">02</span>
+            <span>내 선택 · EV</span>
+            <small>히트/스탠드/더블</small>
+          </div>
+          <div class="flow-step" data-step="2">
+            <span class="flow-num mono">03</span>
+            <span>딜러 진행</span>
+            <small>17+/버스트 자동종료</small>
+          </div>
+          <div class="flow-step" data-step="3">
+            <span class="flow-num mono">04</span>
+            <span>판 완료</span>
+            <small>바로 다음 판 입력</small>
+          </div>
+        </div>
+
+        <div class="stage-content">
+          <!-- 현재 입력 안내 배너 + 모드 전환 -->
+          <div id="prompt-banner" class="prompt-banner">
+            <div class="prompt-main">
+              <div class="prompt-eyebrow-row">
+                <span id="prompt-mode-badge" class="mode-badge mode-auto">자동 진행</span>
+                <span id="prompt-headline" class="prompt-headline">내 카드 ① 입력</span>
+              </div>
+              <p id="prompt-detail" class="prompt-detail">
+                나온 숫자를 바로 누르면 자동으로 게임 순서대로 진행됩니다. (1=A, 2~9, 0=10/J/Q/K)
+              </p>
+            </div>
+            <div class="prompt-right">
+              <button id="btn-toggle-mode" class="btn btn-mode-toggle" type="button" title="타 좌석 카드나 관전 카드만 슈에서 차감 (Tab)">
+                <span id="mode-toggle-label">타 좌석 차감</span>
+                <kbd>Tab</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- 실시간 테이블 보드 (내 카드 + 딜러 카드) -->
+          <div class="live-table-grid">
+            <div id="player-board-wrap" class="table-side-box">
+              <div class="hand-box-head">
+                <span class="hand-box-label">내 카드 (Player)</span>
+                <span id="player-overall-badge" class="total-badge mono">-</span>
+              </div>
+              <div id="player-hands-container" class="player-hands-container"></div>
+            </div>
+
+            <div id="dealer-board-wrap" class="table-side-box">
+              <div class="hand-box-head">
+                <span class="hand-box-label">딜러 카드 (Dealer)</span>
+                <span id="dealer-total-badge" class="total-badge mono">-</span>
+              </div>
+              <div id="dealer-cards-slot" class="card-slots">
+                <span class="slot-placeholder">내 카드 2장 후 딜러 오픈 1장 자동 입력</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 타 좌석 차감 카드 스트립 (입력된 경우에만 표시) -->
+          <div id="other-cards-strip" class="other-strip hidden">
+            <span class="other-strip-label">이번 판 타 좌석 / 관전 차감</span>
+            <div id="other-cards-list" class="other-strip-list"></div>
+          </div>
+
+          <!-- 플레이어 행동 버튼 바 (player_turn 또는 딜러/종료 시 자동 표시) -->
+          <div id="action-bar" class="action-bar hidden">
+            <div class="action-bar-left">
+              <span id="action-bar-hint" class="action-bar-hint">히트(Hit)는 아래 숫자키를 바로 누르세요</span>
+            </div>
+            <div id="action-buttons" class="action-buttons"></div>
+          </div>
+
+          <!-- 카드 입력 키패드 -->
+          <div class="keypad-section">
+            <div id="card-keypad" class="card-keypad" aria-label="카드 입력 키패드"></div>
+
+            <!-- 최근 입력 테이프 -->
+            <div class="recent-tape">
+              <span class="recent-label">최근 입력</span>
+              <div id="recent-cards-list" class="recent-list">
+                <span class="muted">아직 입력된 카드가 없습니다.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 실시간 EV 추천 패널 (핸드 오픈 시 자동 표시) -->
+          <div id="ev-result-panel" class="ev-panel hidden">
+            <div class="ev-summary-row">
+              <div class="ev-rec-main">
+                <span class="ev-eyebrow">최적 추천 행동 (잔여 슈 정밀 DP)</span>
+                <div class="ev-rec-headline">
+                  <strong id="rec-action-name">-</strong>
+                  <span id="rec-action-ev" class="rec-ev-pill mono"></span>
+                </div>
+              </div>
+              <div class="ev-baseline-box">
+                <span class="ev-eyebrow">기본 전략 베이스라인</span>
+                <div class="ev-baseline-line">
+                  <span id="basic-action-name" class="mono">-</span>
+                  <span id="deviation-badge" class="deviation-badge hidden">전략 편차</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="action-ev-list" class="action-ev-list"></div>
+
+            <!-- 딜러 최종 점수 분포 -->
+            <div id="dealer-dist-box" class="dealer-dist-box hidden">
+              <div class="dealer-dist-head">
+                <span>현재 슈 기준 딜러 최종 점수 예상 분포 (블랙잭 제외 조건부)</span>
+                <span id="dealer-bust-highlight" class="mono"></span>
+              </div>
+              <div id="dealer-dist-grid" class="dealer-dist-grid"></div>
+            </div>
+          </div>
+
+          <!-- 베팅 스프레드 사다리 (대기 / 판 완료 시 표시) -->
+          <div id="spread-panel" class="spread-panel">
+            <div class="spread-panel-head">
+              <span>트루 카운트(TC) 기반 추천 베팅 스프레드</span>
+              <span class="muted">TC ≥ +2.0 진입 구간</span>
+            </div>
+            <div class="spread-ladder" aria-label="트루 카운트별 베팅 배수 가이드">
+              <div class="spread-step" data-level="wait">
+                <span class="spread-tc mono">TC &lt; +1</span>
+                <strong class="spread-mult mono">1x</strong>
+                <span class="spread-tag">관망/최소</span>
+              </div>
+              <div class="spread-step" data-level="neutral">
+                <span class="spread-tc mono">TC +1</span>
+                <strong class="spread-mult mono">1x</strong>
+                <span class="spread-tag">중립</span>
+              </div>
+              <div class="spread-step" data-level="entry">
+                <span class="spread-tc mono">TC +2</span>
+                <strong class="spread-mult mono">2x</strong>
+                <span class="spread-tag">진입 (+EV)</span>
+              </div>
+              <div class="spread-step" data-level="strong_edge">
+                <span class="spread-tc mono">TC +3</span>
+                <strong class="spread-mult mono">4x</strong>
+                <span class="spread-tag">강한 우위</span>
+              </div>
+              <div class="spread-step" data-level="high_edge">
+                <span class="spread-tc mono">TC +4</span>
+                <strong class="spread-mult mono">6x</strong>
+                <span class="spread-tag">고우위</span>
+              </div>
+              <div class="spread-step" data-level="max_edge">
+                <span class="spread-tc mono">TC +5+</span>
+                <strong class="spread-mult mono">8x</strong>
+                <span class="spread-tag">최대 스프레드</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측: 잔여 카드 현황 패널 -->
+      <aside class="shoe-panel" aria-label="잔여 카드 현황 패널">
+        <div class="shoe-panel-head">
+          <div>
+            <h2 class="section-title">잔여 카드 현황</h2>
+            <p class="section-desc">A, 2~9, 10(10/J/Q/K 묶음) 남은 장수 및 출현 확률(%)</p>
+          </div>
+          <span class="legend-hilo">
+            <i class="dot dot-low"></i>+1
+            <i class="dot dot-mid"></i>0
+            <i class="dot dot-high"></i>-1
+          </span>
+        </div>
+
+        <div id="bucket-grid" class="bucket-grid"></div>
+
+        <!-- 10/J/Q/K 개별 잔여 장수 -->
+        <div class="ten-breakdown-box">
+          <div class="ten-breakdown-head">
+            <span>10-밸류 세부 잔여 장수 (A~K 추적)</span>
+            <span id="ten-total-badge" class="mono muted">96 / 96</span>
+          </div>
+          <div id="ten-breakdown-grid" class="ten-breakdown-grid"></div>
+        </div>
+
+        <!-- 단축키 안내 -->
+        <div class="shortcuts-card">
+          <div class="shortcuts-title">키보드 단축키 (자동 진행)</div>
+          <div class="shortcuts-grid">
+            <div><kbd>1</kbd> <span>Ace (A) 입력</span></div>
+            <div><kbd>2</kbd>–<kbd>9</kbd> <span>숫자 카드 입력</span></div>
+            <div><kbd>0</kbd> <span>10 / J / Q / K 입력</span></div>
+            <div><kbd>S</kbd> <span>스탠드 (딜러 턴으로)</span></div>
+            <div><kbd>D</kbd> / <kbd>P</kbd> / <kbd>R</kbd> <span>더블 / 스플릿 / 서렌더</span></div>
+            <div><kbd>Z</kbd> / <kbd>⌫</kbd> <span>직전 입력 취소 (Undo)</span></div>
+            <div><kbd>Tab</kbd> <span>타 좌석 차감 모드 토글</span></div>
+            <div><kbd>Enter</kbd> <span>판 스킵 / 다음 판 비우기</span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 토스트 메시지 -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- 하단 안내 -->
+    <footer class="footer">
+      <span>본 프로그램은 확률 연구 및 시뮬레이션 연습용입니다.</span>
+      <span class="muted">오프라인 로컬 실행 · Hi-Lo 카운팅 + 잔여 슈 정밀 조합론/DP EV 엔진</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>
