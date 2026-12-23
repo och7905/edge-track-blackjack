@@ -14,7 +14,7 @@
         <div class="brand-mark" aria-hidden="true">ET</div>
         <div>
           <h1 class="brand-title">EdgeTrack Blackjack</h1>
-          <p class="brand-sub">나오는 카드만 순서대로 입력하면 자동 진행 · Hi-Lo 카운팅 · 정밀 DP EV 콘솔</p>
+          <p class="brand-sub">실시간 잔여 덱 추적 · 조건부 확률 계산 · 기댓값(EV) 시뮬레이션 콘솔</p>
         </div>
       </div>
 
@@ -118,30 +118,30 @@
           <span id="kpi-tc" class="kpi-value mono">0.00</span>
         </div>
         <div class="kpi-foot">
-          <span class="muted">기준 진입선: TC ≥ +2.00</span>
+          <span class="muted">임계 기준: TC ≥ +2.00</span>
         </div>
       </article>
 
       <article class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">현재 슈 플레이어 엣지 (EV)</span>
+          <span class="kpi-label">조건부 기댓값 (Shoe EV)</span>
           <span class="kpi-sub-badge">정밀 DP</span>
         </div>
         <div class="kpi-main-row">
           <span id="kpi-edge" class="kpi-value mono">-0.39%</span>
         </div>
         <div class="kpi-foot">
-          <span id="kpi-edge-note" class="muted">하우스 우위 구간</span>
+          <span id="kpi-edge-note" class="muted">음(-)의 기댓값 구간</span>
         </div>
       </article>
 
       <article id="bet-signal-card" class="kpi-card kpi-signal-card signal-wait">
         <div class="kpi-head">
-          <span class="kpi-label">베팅 타이밍 · 추천 배수</span>
-          <span id="bet-mult-badge" class="mult-pill mono">1x (최소)</span>
+          <span class="kpi-label">EV 구간 · 모델 스프레드</span>
+          <span id="bet-mult-badge" class="mult-pill mono">1x (기본)</span>
         </div>
-        <div id="bet-badge-title" class="signal-title">관망 / 하우스 우위 (-EV)</div>
-        <p id="bet-guidance" class="signal-desc">하우스 엣지 구간입니다. 최소 베팅(1배) 유지 또는 관망을 권장합니다.</p>
+        <div id="bet-badge-title" class="signal-title">기본 구간 · 음(-)의 EV</div>
+        <p id="bet-guidance" class="signal-desc">조건부 기댓값이 음(-)인 구간입니다. 시뮬레이션 모델 기준 기본 단위(1x) 유지 구간입니다.</p>
       </article>
     </section>
 
@@ -245,7 +245,7 @@
           <div id="ev-result-panel" class="ev-panel hidden">
             <div class="ev-summary-row">
               <div class="ev-rec-main">
-                <span class="ev-eyebrow">최적 추천 행동 (잔여 슈 정밀 DP)</span>
+                <span class="ev-eyebrow">최대 기댓값(EV) 행동 (조건부 정밀 DP)</span>
                 <div class="ev-rec-headline">
                   <strong id="rec-action-name">-</strong>
                   <span id="rec-action-ev" class="rec-ev-pill mono"></span>
@@ -275,39 +275,39 @@
           <!-- 베팅 스프레드 사다리 (대기 / 판 완료 시 표시) -->
           <div id="spread-panel" class="spread-panel">
             <div class="spread-panel-head">
-              <span>트루 카운트(TC) 기반 추천 베팅 스프레드</span>
-              <span class="muted">TC ≥ +2.0 진입 구간</span>
+              <span>트루 카운트(TC) 구간별 시뮬레이션 스프레드 모델</span>
+              <span class="muted">TC ≥ +2.0 양(+)의 EV 임계 구간</span>
             </div>
-            <div class="spread-ladder" aria-label="트루 카운트별 베팅 배수 가이드">
+            <div class="spread-ladder" aria-label="트루 카운트 구간별 시뮬레이션 스프레드 모델">
               <div class="spread-step" data-level="wait">
                 <span class="spread-tc mono">TC &lt; +1</span>
                 <strong class="spread-mult mono">1x</strong>
-                <span class="spread-tag">관망/최소</span>
+                <span class="spread-tag">기본 구간</span>
               </div>
               <div class="spread-step" data-level="neutral">
                 <span class="spread-tc mono">TC +1</span>
                 <strong class="spread-mult mono">1x</strong>
-                <span class="spread-tag">중립</span>
+                <span class="spread-tag">손익분기</span>
               </div>
               <div class="spread-step" data-level="entry">
                 <span class="spread-tc mono">TC +2</span>
                 <strong class="spread-mult mono">2x</strong>
-                <span class="spread-tag">진입 (+EV)</span>
+                <span class="spread-tag">+EV 임계</span>
               </div>
               <div class="spread-step" data-level="strong_edge">
                 <span class="spread-tc mono">TC +3</span>
                 <strong class="spread-mult mono">4x</strong>
-                <span class="spread-tag">강한 우위</span>
+                <span class="spread-tag">중상위 EV</span>
               </div>
               <div class="spread-step" data-level="high_edge">
                 <span class="spread-tc mono">TC +4</span>
                 <strong class="spread-mult mono">6x</strong>
-                <span class="spread-tag">고우위</span>
+                <span class="spread-tag">고구간 EV</span>
               </div>
               <div class="spread-step" data-level="max_edge">
                 <span class="spread-tc mono">TC +5+</span>
                 <strong class="spread-mult mono">8x</strong>
-                <span class="spread-tag">최대 스프레드</span>
+                <span class="spread-tag">상한 모델</span>
               </div>
             </div>
           </div>
@@ -362,7 +362,7 @@
     <!-- 하단 안내 -->
     <footer class="footer">
       <span>본 프로그램은 확률 연구 및 시뮬레이션 연습용입니다.</span>
-      <span class="muted">오프라인 로컬 실행 · Hi-Lo 카운팅 + 잔여 슈 정밀 조합론/DP EV 엔진</span>
+      <span class="muted">오프라인 로컬 실행 · 잔여 덱 추적 · 조건부 확률/DP 기반 EV 시뮬레이터</span>
     </footer>
   </div>
 

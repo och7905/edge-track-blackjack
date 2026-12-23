@@ -106,10 +106,10 @@
 
     $("kpi-edge-note").textContent =
       m.player_edge_pct > 0
-        ? "플레이어 우위 (+EV 구간)"
+        ? "양(+)의 기댓값 (+EV 구간)"
         : m.player_edge_pct > -0.15
-        ? "손익분기점 부근"
-        : "하우스 우위 구간";
+        ? "손익분기점 부근 (EV ≈ 0%)"
+        : "음(-)의 기댓값 구간";
 
     const sigCard = $("bet-signal-card");
     sigCard.classList.remove("signal-entry", "signal-neutral", "signal-wait");
@@ -278,7 +278,7 @@
     if (state.phase === "player_turn") {
       hint.textContent =
         recAct === "hit"
-          ? "최적 추천: 히트(Hit) — 추가 카드를 숫자키로 바로 입력하세요"
+          ? "최대 EV 행동: 히트(Hit) — 추가 카드를 숫자키로 바로 입력하세요"
           : "히트(Hit)는 숫자키 바로 입력 · 그 외 행동은 버튼 또는 단축키 선택";
     } else if (state.phase === "dealer_reveal") {
       hint.textContent = "딜러 히든 카드가 공개되면 숫자 입력 · 없으면 Enter로 바로 다음 판";

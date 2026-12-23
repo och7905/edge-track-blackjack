@@ -763,58 +763,57 @@ def compute_shoe_ev(
 
 
 def get_bet_recommendation(true_count: float, player_edge_pct: float) -> dict[str, object]:
-    """트루 카운트(TC)와 현재 잔여 슈 EV(%)를 결합해 베팅 타이밍과 추천 배수를 산출합니다."""
-    # 진입 판정: +EV 구간이거나 TC >= +2.0 기준
+    """트루 카운트(TC)와 현재 잔여 슈 조건부 EV(%)를 결합해 시뮬레이션 스프레드 구간을 산출합니다."""
     if true_count >= 5.0 or player_edge_pct >= 2.0:
         return {
             "signal": "max_edge",
             "is_entry": True,
-            "badge": "진입 타이밍 · 최대 우위 (+EV)",
+            "badge": "+EV 임계 구간 · 최상위",
             "multiplier": 8,
             "multiplier_label": "8x 유닛",
-            "guidance": "높은 +EV 구간입니다. 테이블 최대 스프레드(8배) 기준 베팅을 권장합니다.",
+            "guidance": "강한 양(+)의 조건부 기댓값 구간입니다. 시뮬레이션 모델 기준 8배 유닛 스프레드에 해당합니다.",
         }
     if true_count >= 4.0 or player_edge_pct >= 1.4:
         return {
             "signal": "high_edge",
             "is_entry": True,
-            "badge": "진입 타이밍 · 고우위 (+EV)",
+            "badge": "+EV 임계 구간 · 고구간",
             "multiplier": 6,
             "multiplier_label": "6x 유닛",
-            "guidance": "확실한 플레이어 우위 구간입니다. 기본 베팅 대비 6배 수준이 적합합니다.",
+            "guidance": "높은 양(+)의 조건부 기댓값 구간입니다. 시뮬레이션 모델 기준 6배 유닛 스프레드에 해당합니다.",
         }
     if true_count >= 3.0 or player_edge_pct >= 0.8:
         return {
             "signal": "strong_edge",
             "is_entry": True,
-            "badge": "진입 타이밍 · 강한 우위 (+EV)",
+            "badge": "+EV 임계 구간 · 중상위",
             "multiplier": 4,
             "multiplier_label": "4x 유닛",
-            "guidance": "TC +3 이상 강한 +EV 구간입니다. 1배 → 4배로 베팅을 확대하세요.",
+            "guidance": "TC +3 이상 조건부 양(+)의 EV 구간입니다. 시뮬레이션 모델 기준 4배 유닛 스프레드에 해당합니다.",
         }
     if true_count >= 2.0 or player_edge_pct >= 0.25:
         return {
             "signal": "entry",
             "is_entry": True,
-            "badge": "진입 타이밍 · +EV 구간",
+            "badge": "+EV 임계 구간 진입",
             "multiplier": 2,
             "multiplier_label": "2x 유닛",
-            "guidance": "TC +2 이상 +EV 구간에 진입했습니다. 1배 → 2배 베팅 전환 타이밍입니다.",
+            "guidance": "TC +2 이상 +EV 임계치를 초과했습니다. 시뮬레이션 모델 기준 2배 유닛 스프레드에 해당합니다.",
         }
     if true_count >= 1.0 or player_edge_pct > 0.0:
         return {
             "signal": "neutral",
             "is_entry": False,
-            "badge": "중립 / 경계 구간",
+            "badge": "중립 / 손익분기 구간",
             "multiplier": 1,
             "multiplier_label": "1x 유닛",
-            "guidance": "손익분기점 부근입니다. 최소 단위(1배)로 슈 흐름을 추적하세요.",
+            "guidance": "기댓값이 0% 부근(손익분기 구간)입니다. 기본 단위(1x)로 잔여 덱 분포를 추적합니다.",
         }
     return {
         "signal": "wait",
         "is_entry": False,
-        "badge": "관망 / 하우스 우위 (-EV)",
+        "badge": "기본 구간 · 음(-)의 EV",
         "multiplier": 1,
-        "multiplier_label": "1x (최소)",
-        "guidance": "하우스 엣지 구간입니다. 최소 베팅(1배) 유지 또는 관망을 권장합니다.",
+        "multiplier_label": "1x (기본)",
+        "guidance": "조건부 기댓값이 음(-)인 구간입니다. 시뮬레이션 모델 기준 기본 단위(1x) 유지 구간입니다.",
     }
