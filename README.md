@@ -1,6 +1,6 @@
 # EdgeTrack Blackjack
 
-<div align="center">
+<div 
   <img src="docs/01_edgetrack_21_badge_animated.gif" width="480" alt="EdgeTrack Blackjack" />
 </div>
 
