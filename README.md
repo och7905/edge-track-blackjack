@@ -117,7 +117,8 @@ python scripts/verify_ev.py --hands 300000
 
 ```text
 edge-track-blackjack/
-├── README.md                      # 프로젝트 소개, 스크린샷, 실행 및 검증 문서
+├── LICENSE                        # MIT License
+├── README.md                      # 프로젝트 소개, 스크린샷, 실행 및 백테스트 검증 문서
 ├── requirements.txt               # Python 의존성 (fastapi, uvicorn, numpy)
 ├── run.py                         # 로컬 FastAPI 서버 실행 진입점
 ├── app/
@@ -138,3 +139,9 @@ edge-track-blackjack/
     ├── 02-in-hand-ev.png          # 카드 오픈 후 액션별 EV 비교 및 추천 화면
     └── 03-post-hand-controls.png  # 판 종료 후 딜러 카드 정리 및 제어 화면
 ```
+
+---
+
+## 라이선스
+
+본 프로젝트는 [MIT License](LICENSE)를 따릅니다.
