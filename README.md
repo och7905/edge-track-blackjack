@@ -1,5 +1,9 @@
 # EdgeTrack Blackjack
 
+<div align="center">
+  <img src="docs/01_edgetrack_21_badge_animated.gif" width="480" alt="EdgeTrack Blackjack" />
+</div>
+
 **유한 덱 블랙잭 환경에서 잔여 덱(A~K) 추적, 조건부 확률 계산, 동적 계획법(DP) 기반 기댓값(EV) 비교 및 시뮬레이션 백테스트를 수행하는 오프라인 로컬 웹 애플리케이션**입니다.
 
 > **안내 (연구·연습 목적):** 본 프로젝트는 실제 카지노용이 아닌 **확률 연구, 몬테카를로 시뮬레이션, 기댓값(EV) 분석 연습용 프로젝트**입니다. 외부 API나 CDN 의존성 없이 로컬 PC에서 100% 오프라인으로 동작합니다.
